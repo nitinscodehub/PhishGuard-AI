@@ -1,0 +1,6 @@
+2026-03-12 14:52:27,602 - INFO - PhishGuard AI initialized successfully
+2026-03-12 14:52:27,603 - INFO - Analyzing: https://google.com
+2026-03-12 14:52:29,612 - SUCCESS - Analysis complete - Risk: 0%
+2026-03-12 14:56:29,987 - INFO - PhishGuard AI initialized successfully
+2026-03-12 14:56:29,987 - INFO - Analyzing: https://google.com
+2026-03-12 14:56:31,483 - SUCCESS - Analysis complete - Risk: 0%

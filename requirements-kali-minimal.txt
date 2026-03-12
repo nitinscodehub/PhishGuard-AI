@@ -1,0 +1,14 @@
+# Core dependencies only
+numpy
+pandas
+scikit-learn
+requests
+beautifulsoup4
+fastapi
+uvicorn
+python-dotenv
+pyyaml
+loguru
+colorama
+tqdm
+dnspython

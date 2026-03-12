@@ -1,0 +1,368 @@
+# PhishGuard AI Configuration
+# Author: Nitin Dhurve (Central University of Jammu)
+
+# System Information
+system:
+  name: "PhishGuard AI"
+  version: "3.0.0"
+  author: "Nitin Dhurve"
+  institution: "Central University of Jammu"
+  n_jobs: -1  # Use all CPU cores
+  debug: false
+
+# Model Configuration
+model:
+  path: "models/model.pkl"
+  vectorizer_path: "models/vectorizer.pkl"
+  encoder_path: "models/encoder.pkl"
+  type: "ensemble"  # ensemble, xgboost, neural, hybrid
+  threshold: 0.5
+  ensemble_method: "weighted"  # weighted, voting, stacking
+  
+  # Model weights for ensemble
+  weights:
+    xgboost: 0.3
+    random_forest: 0.25
+    neural_network: 0.2
+    lightgbm: 0.15
+    catboost: 0.1
+  
+  # Training parameters
+  training:
+    test_size: 0.2
+    validation_size: 0.1
+    random_state: 42
+    cv_folds: 5
+    early_stopping: true
+    patience: 10
+    batch_size: 32
+    epochs: 100
+    
+  # Hyperparameters
+  hyperparameters:
+    xgboost:
+      n_estimators: 200
+      max_depth: 10
+      learning_rate: 0.1
+      subsample: 0.8
+      colsample_bytree: 0.8
+      
+    random_forest:
+      n_estimators: 200
+      max_depth: 20
+      min_samples_split: 5
+      min_samples_leaf: 2
+      
+    neural_network:
+      hidden_layers: [256, 128, 64]
+      activation: "relu"
+      dropout: 0.3
+      optimizer: "adam"
+      learning_rate: 0.001
+
+# Feature Engineering
+features:
+  enabled:
+    - url_length
+    - domain_age
+    - ssl_valid
+    - has_ip
+    - has_port
+    - num_dots
+    - num_hyphens
+    - num_slashes
+    - num_params
+    - entropy
+    - tld_risk
+    - keyword_risk
+    - redirects
+    - iframes
+    - popups
+    - javascript
+    - forms
+    - inputs
+    
+  nlp_features:
+    - text_similarity
+    - brand_mismatch
+    - language
+    - sentiment
+    
+  behavioral_features:
+    - mouse_movements
+    - typing_patterns
+    - time_on_page
+    - scroll_depth
+    
+  weights:
+    url_features: 0.4
+    content_features: 0.3
+    nlp_features: 0.2
+    behavioral_features: 0.1
+
+# Scanner Configuration
+scanner:
+  timeout: 10
+  max_redirects: 5
+  user_agent: "Mozilla/5.0 PhishGuard AI Bot/3.0"
+  headers:
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    Accept-Language: "en-US,en;q=0.5"
+    Accept-Encoding: "gzip, deflate"
+    Connection: "keep-alive"
+    Upgrade-Insecure-Requests: "1"
+    
+  # Browser emulation
+  browser:
+    enabled: true
+    viewport:
+      width: 1920
+      height: 1080
+    user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    javascript: true
+    images: true
+    
+  # Proxy settings
+  proxy:
+    enabled: false
+    http: "http://proxy.example.com:8080"
+    https: "https://proxy.example.com:8080"
+    
+  # Rate limiting
+  rate_limit:
+    enabled: true
+    requests_per_second: 10
+    burst: 20
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  reload: false
+  cors_origins:
+    - "*"
+    
+  # Rate limiting
+  rate_limit: "100/minute"
+  
+  # Authentication
+  auth:
+    enabled: true
+    type: "api_key"  # api_key, jwt, oauth2
+    api_key_header: "X-API-Key"
+    jwt_secret: "${JWT_SECRET}"
+    jwt_algorithm: "HS256"
+    token_expiry: 3600  # seconds
+    
+  # Endpoints
+  endpoints:
+    analyze:
+      path: "/api/v1/analyze"
+      methods: ["POST"]
+      rate_limit: "50/minute"
+      
+    batch:
+      path: "/api/v1/batch"
+      methods: ["POST"]
+      rate_limit: "10/minute"
+      
+    health:
+      path: "/api/v1/health"
+      methods: ["GET"]
+      
+    stats:
+      path: "/api/v1/stats"
+      methods: ["GET"]
+      auth_required: true
+
+# Database Configuration
+database:
+  type: "postgresql"  # sqlite, postgresql, mysql, mongodb
+  url: "${DATABASE_URL}"
+  pool_size: 20
+  max_overflow: 40
+  echo: false
+  
+  # Redis for caching
+  redis:
+    url: "${REDIS_URL}"
+    cache_ttl: 3600  # seconds
+    max_connections: 10
+
+# Threat Intelligence
+threat_intel:
+  enabled: true
+  sources:
+    - name: "phishtank"
+      url: "https://phishtank.org/"
+      api_key: "${PHISHTANK_API_KEY}"
+      enabled: true
+      
+    - name: "google_safebrowsing"
+      url: "https://safebrowsing.googleapis.com/"
+      api_key: "${GOOGLE_API_KEY}"
+      enabled: true
+      
+    - name: "virustotal"
+      url: "https://www.virustotal.com/api/v3/"
+      api_key: "${VIRUSTOTAL_API_KEY}"
+      enabled: true
+      
+    - name: "urlhaus"
+      url: "https://urlhaus.abuse.ch/api/"
+      enabled: true
+      
+  cache_ttl: 3600  # seconds
+  min_reputation: 0.7
+
+# Security Settings
+security:
+  rate_limit: 100
+  max_url_length: 2048
+  allowed_schemes:
+    - http
+    - https
+  block_private_ips: true
+  block_localhost: true
+  block_malicious_tlds:
+    - .tk
+    - .ml
+    - .ga
+    - .cf
+    - .xyz
+    - .top
+    - .work
+    - .date
+    - .review
+    - .trade
+    - .bid
+    - .loan
+    - .men
+    
+  # Input validation
+  validation:
+    max_redirects: 5
+    timeout: 30
+    verify_ssl: true
+    follow_redirects: true
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/phishguard.log"
+  max_size: 10485760  # 10MB
+  backup_count: 5
+  
+  # JSON logging
+  json: false
+  
+  # Sentry for error tracking
+  sentry_dsn: "${SENTRY_DSN}"
+
+# Monitoring
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+    port: 9090
+    
+  grafana:
+    enabled: false
+    url: "http://localhost:3000"
+    api_key: "${GRAFANA_API_KEY}"
+    
+  alerts:
+    enabled: true
+    email:
+      enabled: false
+      smtp_server: "smtp.gmail.com"
+      smtp_port: 587
+      username: "${SMTP_USERNAME}"
+      password: "${SMTP_PASSWORD}"
+      from: "phishguard@example.com"
+      to: ["admin@example.com"]
+      
+    slack:
+      enabled: false
+      webhook_url: "${SLACK_WEBHOOK}"
+      
+    discord:
+      enabled: false
+      webhook_url: "${DISCORD_WEBHOOK}"
+
+# Report Generation
+reports:
+  formats:
+    - html
+    - json
+    - pdf
+    - csv
+    
+  templates:
+    path: "templates/reports"
+    
+  html:
+    theme: "dark"
+    charts: true
+    export: true
+    
+  pdf:
+    enabled: false
+    wkhtmltopdf_path: "/usr/local/bin/wkhtmltopdf"
+
+# Performance Optimization
+performance:
+  caching:
+    enabled: true
+    type: "redis"  # memory, redis
+    ttl: 3600
+    
+  async:
+    enabled: true
+    max_workers: 10
+    
+  batch_processing:
+    enabled: true
+    batch_size: 100
+    max_concurrent: 5
+
+# UI Configuration
+ui:
+  theme: "dark"
+  primary_color: "#667eea"
+  secondary_color: "#764ba2"
+  
+  dashboard:
+    refresh_interval: 30  # seconds
+    charts: true
+    maps: true
+    realtime: true
+
+# Email Configuration
+email:
+  enabled: false
+  smtp_server: "smtp.gmail.com"
+  smtp_port: 587
+  use_tls: true
+  username: "${SMTP_USERNAME}"
+  password: "${SMTP_PASSWORD}"
+  from: "phishguard@example.com"
+  
+  alerts:
+    critical: true
+    high: true
+    medium: false
+    low: false
+
+# Webhook Configuration
+webhooks:
+  enabled: false
+  endpoints:
+    - url: "https://example.com/webhook"
+      secret: "${WEBHOOK_SECRET}"
+      events:
+        - analysis.complete
+        - threat.detected
+        - batch.complete  
